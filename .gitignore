@@ -1,0 +1,54 @@
+# Local build and toolchain caches
+/work/
+/build/
+/out/
+/cmake-build-*/
+/Release/
+/Debug/
+/vendor/
+
+# Local package output
+/outputs/
+/dist/
+/package/
+*.zip
+*.7z
+*.tar.xz
+
+# Compiled binaries and linker artifacts
+*.exe
+*.dll
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.obj
+*.o
+*.res
+
+# Generated installer assets
+/packaging/CryoPlayer-Mono.ico
+
+# IDE and editor state
+/.vs/
+/.vscode/
+/.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*~
+
+# Windows shell metadata
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
