@@ -102,6 +102,11 @@ Copy-RequiredFile (
     Join-Path $repoRoot "tools\build_minimal_ffmpeg.sh"
 ) (Join-Path "build-info" "build_minimal_ffmpeg.sh")
 
+$docsSource = Join-Path $repoRoot "docs"
+if (Test-Path -LiteralPath $docsSource -PathType Container) {
+    Copy-Item -LiteralPath $docsSource -Destination (Join-Path $outputPath "docs") -Recurse -Force
+}
+
 Write-Host "Release directory created: $outputPath"
 Get-ChildItem -LiteralPath $outputPath -File |
     Sort-Object Name |
