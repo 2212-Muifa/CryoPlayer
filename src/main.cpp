@@ -617,6 +617,17 @@ private:
                     0.0f);
             factory_->CreateStrokeStyle(
                 &dottedProperties, nullptr, 0, &dottedStroke_);
+            const D2D1_STROKE_STYLE_PROPERTIES roundProperties =
+                D2D1::StrokeStyleProperties(
+                    D2D1_CAP_STYLE_ROUND,
+                    D2D1_CAP_STYLE_ROUND,
+                    D2D1_CAP_STYLE_ROUND,
+                    D2D1_LINE_JOIN_ROUND,
+                    1.0f,
+                    D2D1_DASH_STYLE_SOLID,
+                    0.0f);
+            factory_->CreateStrokeStyle(
+                &roundProperties, nullptr, 0, &roundStroke_);
             brush_ = nullptr;
         }
         if (SUCCEEDED(DWriteCreateFactory(
@@ -690,6 +701,7 @@ private:
         release(themeGeometry_);
         release(diamondGeometry_);
         release(dottedStroke_);
+        release(roundStroke_);
         release(titleFormat_);
         release(artistFormat_);
         release(albumFormat_);
@@ -705,9 +717,27 @@ private:
         }
         ID2D1GeometrySink* sink = nullptr;
         if (SUCCEEDED(geometry->Open(&sink))) {
-            sink->BeginFigure(D2D1::Point2F(-0.38f, -0.55f), D2D1_FIGURE_BEGIN_FILLED);
-            sink->AddLine(D2D1::Point2F(0.52f, 0.0f));
-            sink->AddLine(D2D1::Point2F(-0.38f, 0.55f));
+            const D2D1_POINT_2F topCorner = D2D1::Point2F(-0.38f, -0.55f);
+            const D2D1_POINT_2F tipCorner = D2D1::Point2F(0.52f, 0.0f);
+            const D2D1_POINT_2F bottomCorner = D2D1::Point2F(-0.38f, 0.55f);
+            sink->BeginFigure(
+                D2D1::Point2F(-0.38f, -0.36f),
+                D2D1_FIGURE_BEGIN_FILLED);
+            sink->AddQuadraticBezier(
+                D2D1::QuadraticBezierSegment(
+                    topCorner,
+                    D2D1::Point2F(-0.22f, -0.46f)));
+            sink->AddLine(D2D1::Point2F(0.31f, -0.15f));
+            sink->AddQuadraticBezier(
+                D2D1::QuadraticBezierSegment(
+                    tipCorner,
+                    D2D1::Point2F(0.31f, 0.15f)));
+            sink->AddLine(D2D1::Point2F(-0.22f, 0.46f));
+            sink->AddQuadraticBezier(
+                D2D1::QuadraticBezierSegment(
+                    bottomCorner,
+                    D2D1::Point2F(-0.38f, 0.36f)));
+            sink->AddLine(D2D1::Point2F(-0.38f, -0.36f));
             sink->EndFigure(D2D1_FIGURE_END_CLOSED);
             sink->Close();
             sink->Release();
@@ -721,12 +751,39 @@ private:
         }
         ID2D1GeometrySink* sink = nullptr;
         if (SUCCEEDED(geometry->Open(&sink))) {
-            sink->BeginFigure(D2D1::Point2F(-0.72f, -0.18f), D2D1_FIGURE_BEGIN_FILLED);
-            sink->AddLine(D2D1::Point2F(-0.34f, -0.18f));
-            sink->AddLine(D2D1::Point2F(0.08f, -0.57f));
-            sink->AddLine(D2D1::Point2F(0.08f, 0.57f));
-            sink->AddLine(D2D1::Point2F(-0.34f, 0.18f));
-            sink->AddLine(D2D1::Point2F(-0.72f, 0.18f));
+            sink->BeginFigure(
+                D2D1::Point2F(-0.66f, -0.18f),
+                D2D1_FIGURE_BEGIN_FILLED);
+            sink->AddLine(D2D1::Point2F(-0.42f, -0.18f));
+            sink->AddQuadraticBezier(
+                D2D1::QuadraticBezierSegment(
+                    D2D1::Point2F(-0.32f, -0.18f),
+                    D2D1::Point2F(-0.22f, -0.27f)));
+            sink->AddLine(D2D1::Point2F(0.02f, -0.52f));
+            sink->AddQuadraticBezier(
+                D2D1::QuadraticBezierSegment(
+                    D2D1::Point2F(0.10f, -0.58f),
+                    D2D1::Point2F(0.10f, -0.47f)));
+            sink->AddLine(D2D1::Point2F(0.10f, 0.47f));
+            sink->AddQuadraticBezier(
+                D2D1::QuadraticBezierSegment(
+                    D2D1::Point2F(0.10f, 0.58f),
+                    D2D1::Point2F(0.02f, 0.52f)));
+            sink->AddLine(D2D1::Point2F(-0.22f, 0.27f));
+            sink->AddQuadraticBezier(
+                D2D1::QuadraticBezierSegment(
+                    D2D1::Point2F(-0.32f, 0.18f),
+                    D2D1::Point2F(-0.42f, 0.18f)));
+            sink->AddLine(D2D1::Point2F(-0.66f, 0.18f));
+            sink->AddQuadraticBezier(
+                D2D1::QuadraticBezierSegment(
+                    D2D1::Point2F(-0.76f, 0.18f),
+                    D2D1::Point2F(-0.76f, 0.08f)));
+            sink->AddLine(D2D1::Point2F(-0.76f, -0.08f));
+            sink->AddQuadraticBezier(
+                D2D1::QuadraticBezierSegment(
+                    D2D1::Point2F(-0.76f, -0.18f),
+                    D2D1::Point2F(-0.66f, -0.18f)));
             sink->EndFigure(D2D1_FIGURE_END_CLOSED);
             sink->Close();
             sink->Release();
@@ -1142,9 +1199,9 @@ private:
 
             const float loudness = std::pow(
                 std::clamp(loudnessBands_[position], 0.0f, 1.0f),
-                1.12f);
+                1.24f);
             // Horizontal-only feather; no vertical fade.
-            SetColor(palette.spectrumFill, 0.03f + loudness * 0.08f);
+            SetColor(palette.spectrumFill, 0.015f + loudness * 0.12f);
             renderTarget_->FillRectangle(
                 D2D1::RectF(
                     xCenter - shadowColumnWidth * 0.82f,
@@ -1160,13 +1217,87 @@ private:
             // Column brightness follows band loudness from very dark gray to
             // light gray. Keeping it just below white preserves contrast for
             // the pure white/black transient line overlaid on top.
-            SetColor(palette.spectrumFill, 0.16f + loudness * 0.60f);
+            SetColor(palette.spectrumFill, 0.10f + loudness * 0.82f);
             const float radius =
                 std::min(1.1f, shadowColumnWidth * 0.28f);
             renderTarget_->FillRoundedRectangle(
                 D2D1::RoundedRect(shadowRect, radius, radius),
                 brush_);
+        }
+
+        // Onset glow: wide, soft passes are drawn behind the crisp transient
+        // trace. Both the halo width and its opacity rise with onset strength.
+        for (int index = 0; index < cryo::kAnalysisBands; ++index) {
+            const size_t position = static_cast<size_t>(index);
+            const float transient =
+                std::clamp(transientBands_[position], 0.0f, 1.0f);
+            if (transient <= 0.006f) {
+                continue;
+            }
+            const float xCenter =
+                innerLeft + (static_cast<float>(index) + 0.5f) * pitch;
+            const float top = envelope[position].y;
+            const float outerGlow = std::pow(transient, 1.70f);
+            const float innerGlow = std::pow(transient, 1.35f);
+            const float outerHalfWidth = 2.6f + outerGlow * 3.8f;
+            const float innerHalfWidth = 1.4f + innerGlow * 2.1f;
+            SetColor(palette.icon, 0.018f + outerGlow * 0.145f);
+            renderTarget_->FillRectangle(
+                D2D1::RectF(
+                    xCenter - outerHalfWidth,
+                    top,
+                    xCenter + outerHalfWidth,
+                    innerBottom),
+                brush_);
+            SetColor(palette.icon, 0.035f + innerGlow * 0.22f);
+            renderTarget_->FillRectangle(
+                D2D1::RectF(
+                    xCenter - innerHalfWidth,
+                    top,
+                    xCenter + innerHalfWidth,
+                    innerBottom),
+                brush_);
+        }
+
+        // A separate glow pass follows the polyline connecting active onset
+        // bands. Segment intensity uses the stronger endpoint so peaks bloom
+        // more than neighbouring low-energy transient segments.
+        for (int index = 1; index < cryo::kAnalysisBands; ++index) {
+            const float before =
+                std::clamp(transientBands_[static_cast<size_t>(index - 1)], 0.0f, 1.0f);
+            const float after =
+                std::clamp(transientBands_[static_cast<size_t>(index)], 0.0f, 1.0f);
+            const float transient = std::max(before, after);
+            if (transient <= 0.006f) {
+                continue;
+            }
+            const float outerGlow = std::pow(transient, 1.55f);
+            const float innerGlow = std::pow(transient, 1.25f);
+            SetColor(palette.icon, 0.02f + outerGlow * 0.135f);
+            renderTarget_->DrawLine(
+                envelope[static_cast<size_t>(index - 1)],
+                envelope[static_cast<size_t>(index)],
+                brush_,
+                5.0f + outerGlow * 6.0f);
+            SetColor(palette.icon, 0.04f + innerGlow * 0.19f);
+            renderTarget_->DrawLine(
+                envelope[static_cast<size_t>(index - 1)],
+                envelope[static_cast<size_t>(index)],
+                brush_,
+                2.6f + innerGlow * 3.4f);
+        }
+
+        // Crisp vertical transient lines sit above the soft glow layers.
+        for (int index = 0; index < cryo::kAnalysisBands; ++index) {
+            const size_t position = static_cast<size_t>(index);
+            const float strength =
+                std::clamp(smoothedBands_[position], 0.0f, 1.0f);
+            const float transient =
+                std::clamp(transientBands_[position], 0.0f, 1.0f);
             if (transient > 0.006f) {
+                const float xCenter =
+                    innerLeft + (static_cast<float>(index) + 0.5f) * pitch;
+                const float top = envelope[position].y;
                 const float brightness =
                     std::clamp(0.66f * strength + 0.34f * transient, 0.0f, 1.0f);
                 SetColor(palette.icon, 0.24f + brightness * 0.76f);
@@ -1203,6 +1334,23 @@ private:
                 transient <= after) {
                 continue;
             }
+            const float glow = std::pow(
+                std::clamp(transient, 0.0f, 1.0f),
+                1.35f);
+            SetColor(palette.icon, 0.025f + glow * 0.15f);
+            renderTarget_->FillEllipse(
+                D2D1::Ellipse(
+                    envelope[static_cast<size_t>(index)],
+                    4.4f + glow * 5.6f,
+                    4.4f + glow * 5.6f),
+                brush_);
+            SetColor(palette.icon, 0.05f + glow * 0.24f);
+            renderTarget_->FillEllipse(
+                D2D1::Ellipse(
+                    envelope[static_cast<size_t>(index)],
+                    3.0f + glow * 3.1f,
+                    3.0f + glow * 3.1f),
+                brush_);
             SetColor(palette.icon, 0.55f + transient * 0.45f);
             renderTarget_->FillEllipse(
                 D2D1::Ellipse(envelope[static_cast<size_t>(index)], 2.25f, 2.25f),
@@ -1421,7 +1569,8 @@ private:
                 D2D1::Point2F(playlistX - 3.5f, lineY),
                 D2D1::Point2F(playlistX + 8.0f, lineY),
                 brush_,
-                1.45f);
+                1.45f,
+                roundStroke_);
         }
         if (playlistOpen_) {
             renderTarget_->FillEllipse(
@@ -1441,19 +1590,22 @@ private:
                     centerY - 6.5f,
                     cluster - 61.0f,
                     centerY + 6.5f),
-                2.0f,
-                2.0f),
+                3.4f,
+                3.4f),
             brush_);
 
         // Previous: flat bar plus a mirrored triangle.
         SetColor(hasFile ? palette.icon : palette.iconMuted, hasFile ? 1.0f : 0.55f);
         DrawGeometryAt(previousGeometry_, cluster - 30.0f, centerY, 15.0f, -1.0f);
-        renderTarget_->FillRectangle(
-            D2D1::RectF(
-                cluster - 42.0f,
-                centerY - 8.0f,
-                cluster - 39.0f,
-                centerY + 8.0f),
+        renderTarget_->FillRoundedRectangle(
+            D2D1::RoundedRect(
+                D2D1::RectF(
+                    cluster - 42.0f,
+                    centerY - 8.0f,
+                    cluster - 39.0f,
+                    centerY + 8.0f),
+                1.5f,
+                1.5f),
             brush_);
 
         // Conventional transport glyph: no permanent colored key behind it.
@@ -1461,19 +1613,25 @@ private:
             hasFile ? palette.icon : palette.iconMuted,
             hasFile ? 1.0f : 0.55f);
         if (playing) {
-            renderTarget_->FillRectangle(
-                D2D1::RectF(
-                    cluster - 7.5f,
-                    centerY - 9.5f,
-                    cluster - 2.5f,
-                    centerY + 9.5f),
+            renderTarget_->FillRoundedRectangle(
+                D2D1::RoundedRect(
+                    D2D1::RectF(
+                        cluster - 7.5f,
+                        centerY - 9.5f,
+                        cluster - 2.5f,
+                        centerY + 9.5f),
+                    2.5f,
+                    2.5f),
                 brush_);
-            renderTarget_->FillRectangle(
-                D2D1::RectF(
-                    cluster + 2.5f,
-                    centerY - 9.5f,
-                    cluster + 7.5f,
-                    centerY + 9.5f),
+            renderTarget_->FillRoundedRectangle(
+                D2D1::RoundedRect(
+                    D2D1::RectF(
+                        cluster + 2.5f,
+                        centerY - 9.5f,
+                        cluster + 7.5f,
+                        centerY + 9.5f),
+                    2.5f,
+                    2.5f),
                 brush_);
         } else {
             DrawGeometryAt(playGeometry_, cluster + 1.0f, centerY, 18.0f, 1.0f);
@@ -1482,12 +1640,15 @@ private:
         // Next.
         SetColor(hasFile ? palette.icon : palette.iconMuted, hasFile ? 1.0f : 0.55f);
         DrawGeometryAt(nextGeometry_, cluster + 30.0f, centerY, 16.0f, 1.0f);
-        renderTarget_->FillRectangle(
-            D2D1::RectF(
-                cluster + 39.0f,
-                centerY - 8.0f,
-                cluster + 42.0f,
-                centerY + 8.0f),
+        renderTarget_->FillRoundedRectangle(
+            D2D1::RoundedRect(
+                D2D1::RectF(
+                    cluster + 39.0f,
+                    centerY - 8.0f,
+                    cluster + 42.0f,
+                    centerY + 8.0f),
+                1.5f,
+                1.5f),
             brush_);
 
         // Shuffle: two crossing arrows; an underline marks the enabled state.
@@ -1498,32 +1659,38 @@ private:
             D2D1::Point2F(shuffleX - 9.0f, centerY + 5.0f),
             D2D1::Point2F(shuffleX + 7.0f, centerY - 5.0f),
             brush_,
-            1.55f);
+            1.55f,
+            roundStroke_);
         renderTarget_->DrawLine(
             D2D1::Point2F(shuffleX - 9.0f, centerY - 5.0f),
             D2D1::Point2F(shuffleX + 7.0f, centerY + 5.0f),
             brush_,
-            1.55f);
+            1.55f,
+            roundStroke_);
         renderTarget_->DrawLine(
             D2D1::Point2F(shuffleX + 4.0f, centerY - 8.0f),
             D2D1::Point2F(shuffleX + 8.0f, centerY - 5.0f),
             brush_,
-            1.55f);
+            1.55f,
+            roundStroke_);
         renderTarget_->DrawLine(
             D2D1::Point2F(shuffleX + 8.0f, centerY - 5.0f),
             D2D1::Point2F(shuffleX + 4.0f, centerY - 2.0f),
             brush_,
-            1.55f);
+            1.55f,
+            roundStroke_);
         renderTarget_->DrawLine(
             D2D1::Point2F(shuffleX + 4.0f, centerY + 8.0f),
             D2D1::Point2F(shuffleX + 8.0f, centerY + 5.0f),
             brush_,
-            1.55f);
+            1.55f,
+            roundStroke_);
         renderTarget_->DrawLine(
             D2D1::Point2F(shuffleX + 8.0f, centerY + 5.0f),
             D2D1::Point2F(shuffleX + 4.0f, centerY + 2.0f),
             brush_,
-            1.55f);
+            1.55f,
+            roundStroke_);
         if (shuffleEnabled_) {
             renderTarget_->FillEllipse(
                 D2D1::Ellipse(
@@ -1542,53 +1709,63 @@ private:
             D2D1::Point2F(repeatX - 8.0f, centerY - 5.0f),
             D2D1::Point2F(repeatX + 8.0f, centerY - 5.0f),
             brush_,
-            1.55f);
+            1.55f,
+            roundStroke_);
         renderTarget_->DrawLine(
             D2D1::Point2F(repeatX + 8.0f, centerY - 5.0f),
             D2D1::Point2F(repeatX + 8.0f, centerY - 1.0f),
             brush_,
-            1.55f);
+            1.55f,
+            roundStroke_);
         renderTarget_->DrawLine(
             D2D1::Point2F(repeatX + 8.0f, centerY + 5.0f),
             D2D1::Point2F(repeatX - 8.0f, centerY + 5.0f),
             brush_,
-            1.55f);
+            1.55f,
+            roundStroke_);
         renderTarget_->DrawLine(
             D2D1::Point2F(repeatX - 8.0f, centerY + 5.0f),
             D2D1::Point2F(repeatX - 8.0f, centerY + 1.0f),
             brush_,
-            1.55f);
+            1.55f,
+            roundStroke_);
         renderTarget_->DrawLine(
             D2D1::Point2F(repeatX + 4.0f, centerY - 8.0f),
             D2D1::Point2F(repeatX + 8.0f, centerY - 5.0f),
             brush_,
-            1.55f);
+            1.55f,
+            roundStroke_);
         renderTarget_->DrawLine(
             D2D1::Point2F(repeatX + 8.0f, centerY - 5.0f),
             D2D1::Point2F(repeatX + 4.0f, centerY - 2.0f),
             brush_,
-            1.55f);
+            1.55f,
+            roundStroke_);
         renderTarget_->DrawLine(
             D2D1::Point2F(repeatX - 4.0f, centerY + 8.0f),
             D2D1::Point2F(repeatX - 8.0f, centerY + 5.0f),
             brush_,
-            1.55f);
+            1.55f,
+            roundStroke_);
         renderTarget_->DrawLine(
             D2D1::Point2F(repeatX - 8.0f, centerY + 5.0f),
             D2D1::Point2F(repeatX - 4.0f, centerY + 2.0f),
             brush_,
-            1.55f);
+            1.55f,
+            roundStroke_);
         if (repeatMode_ == RepeatMode::One) {
             renderTarget_->DrawLine(
                 D2D1::Point2F(repeatX, centerY - 3.0f),
                 D2D1::Point2F(repeatX, centerY + 2.8f),
                 brush_,
-                1.35f);
+                1.35f,
+                roundStroke_);
             renderTarget_->DrawLine(
                 D2D1::Point2F(repeatX - 2.0f, centerY - 1.0f),
                 D2D1::Point2F(repeatX, centerY - 3.0f),
                 brush_,
-                1.35f);
+                1.35f,
+                roundStroke_);
         }
 
         // System-audio loopback: a circular monitor mark with three live bars.
@@ -1614,12 +1791,15 @@ private:
                 listenX + (static_cast<float>(index) - 1.0f) * 3.0f;
             const float halfHeight =
                 monitorHeights[static_cast<size_t>(index)] * 0.5f;
-            renderTarget_->FillRectangle(
-                D2D1::RectF(
-                    barX - 0.75f,
-                    centerY - halfHeight,
-                    barX + 0.75f,
-                    centerY + halfHeight),
+            renderTarget_->FillRoundedRectangle(
+                D2D1::RoundedRect(
+                    D2D1::RectF(
+                        barX - 0.75f,
+                        centerY - halfHeight,
+                        barX + 0.75f,
+                        centerY + halfHeight),
+                    0.75f,
+                    0.75f),
                 brush_);
         }
 
@@ -1630,19 +1810,28 @@ private:
                 D2D1::Point2F(layout.volume.left + 24.0f, centerY - 5.0f),
                 D2D1::Point2F(layout.volume.left + 33.0f, centerY + 5.0f),
                 brush_,
-                1.7f);
+                1.7f,
+                roundStroke_);
             renderTarget_->DrawLine(
                 D2D1::Point2F(layout.volume.left + 33.0f, centerY - 5.0f),
                 D2D1::Point2F(layout.volume.left + 24.0f, centerY + 5.0f),
                 brush_,
-                1.7f);
+                1.7f,
+                roundStroke_);
         }
 
         const float volumeLeft = layout.volumeBar.left;
         const float volumeRight = layout.volumeBar.right;
         SetColor(palette.track);
-        renderTarget_->FillRectangle(
-            D2D1::RectF(volumeLeft, centerY - 2.0f, volumeRight, centerY + 2.0f),
+        renderTarget_->FillRoundedRectangle(
+            D2D1::RoundedRect(
+                D2D1::RectF(
+                    volumeLeft,
+                    centerY - 2.0f,
+                    volumeRight,
+                    centerY + 2.0f),
+                2.0f,
+                2.0f),
             brush_);
         for (int tick = 1; tick < 4; ++tick) {
             const float tickX =
@@ -1652,18 +1841,33 @@ private:
                 D2D1::Point2F(tickX, centerY - 5.5f),
                 D2D1::Point2F(tickX, centerY + 5.5f),
                 brush_,
-                0.8f);
+                0.8f,
+                roundStroke_);
         }
         const float volumeFraction = muted_ ? 0.0f : volume_;
         const float volumeX =
             volumeLeft + (volumeRight - volumeLeft) * volumeFraction;
         SetColor(palette.spectrumOutline);
-        renderTarget_->FillRectangle(
-            D2D1::RectF(volumeLeft, centerY - 2.0f, volumeX, centerY + 2.0f),
+        renderTarget_->FillRoundedRectangle(
+            D2D1::RoundedRect(
+                D2D1::RectF(
+                    volumeLeft,
+                    centerY - 2.0f,
+                    volumeX,
+                    centerY + 2.0f),
+                2.0f,
+                2.0f),
             brush_);
         SetColor(palette.spectrumBright, 0.9f);
-        renderTarget_->FillRectangle(
-            D2D1::RectF(volumeLeft, centerY - 2.0f, volumeX, centerY - 0.8f),
+        renderTarget_->FillRoundedRectangle(
+            D2D1::RoundedRect(
+                D2D1::RectF(
+                    volumeLeft,
+                    centerY - 2.0f,
+                    volumeX,
+                    centerY - 0.8f),
+                0.6f,
+                0.6f),
             brush_);
         if (hot_ == Hit::VolumeBar || draggingVolume_) {
             SetColor(palette.warm);
@@ -2747,6 +2951,7 @@ private:
     ID2D1PathGeometry* themeGeometry_ = nullptr;
     ID2D1PathGeometry* diamondGeometry_ = nullptr;
     ID2D1StrokeStyle* dottedStroke_ = nullptr;
+    ID2D1StrokeStyle* roundStroke_ = nullptr;
     IDWriteFactory* writeFactory_ = nullptr;
     IDWriteTextFormat* titleFormat_ = nullptr;
     IDWriteTextFormat* artistFormat_ = nullptr;
