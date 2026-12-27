@@ -606,6 +606,8 @@ private:
             CreateSpeaker(speakerGeometry_);
             CreateThemeGeometry(themeGeometry_);
             CreateDiamond(diamondGeometry_);
+            CreateShuffleGeometry(shuffleGeometry_);
+            CreateRepeatGeometry(repeatGeometry_);
             const D2D1_STROKE_STYLE_PROPERTIES dottedProperties =
                 D2D1::StrokeStyleProperties(
                     D2D1_CAP_STYLE_FLAT,
@@ -700,6 +702,8 @@ private:
         release(speakerGeometry_);
         release(themeGeometry_);
         release(diamondGeometry_);
+        release(shuffleGeometry_);
+        release(repeatGeometry_);
         release(dottedStroke_);
         release(roundStroke_);
         release(titleFormat_);
@@ -802,6 +806,66 @@ private:
             sink->AddLine(D2D1::Point2F(0.0f, 1.0f));
             sink->AddLine(D2D1::Point2F(-1.0f, 0.0f));
             sink->EndFigure(D2D1_FIGURE_END_CLOSED);
+            sink->Close();
+            sink->Release();
+        }
+    }
+
+    void CreateShuffleGeometry(ID2D1PathGeometry*& geometry) {
+        if (factory_ == nullptr ||
+            FAILED(factory_->CreatePathGeometry(&geometry))) {
+            return;
+        }
+        ID2D1GeometrySink* sink = nullptr;
+        if (SUCCEEDED(geometry->Open(&sink))) {
+            sink->BeginFigure(
+                D2D1::Point2F(-0.78f, 0.34f),
+                D2D1_FIGURE_BEGIN_FILLED);
+            sink->AddBezier(D2D1::BezierSegment(
+                D2D1::Point2F(-0.40f, 0.34f),
+                D2D1::Point2F(-0.24f, -0.34f),
+                D2D1::Point2F(0.36f, -0.34f)));
+            sink->EndFigure(D2D1_FIGURE_END_OPEN);
+
+            sink->BeginFigure(
+                D2D1::Point2F(-0.78f, -0.34f),
+                D2D1_FIGURE_BEGIN_FILLED);
+            sink->AddBezier(D2D1::BezierSegment(
+                D2D1::Point2F(-0.40f, -0.34f),
+                D2D1::Point2F(-0.24f, 0.34f),
+                D2D1::Point2F(0.36f, 0.34f)));
+            sink->EndFigure(D2D1_FIGURE_END_OPEN);
+            sink->Close();
+            sink->Release();
+        }
+    }
+
+    void CreateRepeatGeometry(ID2D1PathGeometry*& geometry) {
+        if (factory_ == nullptr ||
+            FAILED(factory_->CreatePathGeometry(&geometry))) {
+            return;
+        }
+        ID2D1GeometrySink* sink = nullptr;
+        if (SUCCEEDED(geometry->Open(&sink))) {
+            sink->BeginFigure(
+                D2D1::Point2F(-0.32f, 0.34f),
+                D2D1_FIGURE_BEGIN_FILLED);
+            sink->AddBezier(D2D1::BezierSegment(
+                D2D1::Point2F(-0.72f, 0.34f),
+                D2D1::Point2F(-0.72f, -0.34f),
+                D2D1::Point2F(-0.32f, -0.34f)));
+            sink->AddLine(D2D1::Point2F(0.36f, -0.34f));
+            sink->EndFigure(D2D1_FIGURE_END_OPEN);
+
+            sink->BeginFigure(
+                D2D1::Point2F(0.32f, -0.34f),
+                D2D1_FIGURE_BEGIN_FILLED);
+            sink->AddBezier(D2D1::BezierSegment(
+                D2D1::Point2F(0.72f, -0.34f),
+                D2D1::Point2F(0.72f, 0.34f),
+                D2D1::Point2F(0.32f, 0.34f)));
+            sink->AddLine(D2D1::Point2F(-0.36f, 0.34f));
+            sink->EndFigure(D2D1_FIGURE_END_OPEN);
             sink->Close();
             sink->Release();
         }
@@ -1655,42 +1719,12 @@ private:
         const float shuffleX =
             (layout.shuffle.left + layout.shuffle.right) * 0.5f;
         SetColor(shuffleEnabled_ ? palette.icon : palette.iconMuted);
-        renderTarget_->DrawLine(
-            D2D1::Point2F(shuffleX - 9.0f, centerY + 5.0f),
-            D2D1::Point2F(shuffleX + 7.0f, centerY - 5.0f),
-            brush_,
-            1.55f,
-            roundStroke_);
-        renderTarget_->DrawLine(
-            D2D1::Point2F(shuffleX - 9.0f, centerY - 5.0f),
-            D2D1::Point2F(shuffleX + 7.0f, centerY + 5.0f),
-            brush_,
-            1.55f,
-            roundStroke_);
-        renderTarget_->DrawLine(
-            D2D1::Point2F(shuffleX + 4.0f, centerY - 8.0f),
-            D2D1::Point2F(shuffleX + 8.0f, centerY - 5.0f),
-            brush_,
-            1.55f,
-            roundStroke_);
-        renderTarget_->DrawLine(
-            D2D1::Point2F(shuffleX + 8.0f, centerY - 5.0f),
-            D2D1::Point2F(shuffleX + 4.0f, centerY - 2.0f),
-            brush_,
-            1.55f,
-            roundStroke_);
-        renderTarget_->DrawLine(
-            D2D1::Point2F(shuffleX + 4.0f, centerY + 8.0f),
-            D2D1::Point2F(shuffleX + 8.0f, centerY + 5.0f),
-            brush_,
-            1.55f,
-            roundStroke_);
-        renderTarget_->DrawLine(
-            D2D1::Point2F(shuffleX + 8.0f, centerY + 5.0f),
-            D2D1::Point2F(shuffleX + 4.0f, centerY + 2.0f),
-            brush_,
-            1.55f,
-            roundStroke_);
+        DrawStrokedGeometryAt(
+            shuffleGeometry_, shuffleX, centerY, 10.0f, 1.65f);
+        DrawGeometryAt(
+            playGeometry_, shuffleX + 6.0f, centerY - 5.0f, 5.2f, 1.0f);
+        DrawGeometryAt(
+            playGeometry_, shuffleX + 6.0f, centerY + 5.0f, 5.2f, 1.0f);
         if (shuffleEnabled_) {
             renderTarget_->FillEllipse(
                 D2D1::Ellipse(
@@ -1705,54 +1739,12 @@ private:
             (layout.repeat.left + layout.repeat.right) * 0.5f;
         const bool repeatActive = repeatMode_ != RepeatMode::Off;
         SetColor(repeatActive ? palette.icon : palette.iconMuted);
-        renderTarget_->DrawLine(
-            D2D1::Point2F(repeatX - 8.0f, centerY - 5.0f),
-            D2D1::Point2F(repeatX + 8.0f, centerY - 5.0f),
-            brush_,
-            1.55f,
-            roundStroke_);
-        renderTarget_->DrawLine(
-            D2D1::Point2F(repeatX + 8.0f, centerY - 5.0f),
-            D2D1::Point2F(repeatX + 8.0f, centerY - 1.0f),
-            brush_,
-            1.55f,
-            roundStroke_);
-        renderTarget_->DrawLine(
-            D2D1::Point2F(repeatX + 8.0f, centerY + 5.0f),
-            D2D1::Point2F(repeatX - 8.0f, centerY + 5.0f),
-            brush_,
-            1.55f,
-            roundStroke_);
-        renderTarget_->DrawLine(
-            D2D1::Point2F(repeatX - 8.0f, centerY + 5.0f),
-            D2D1::Point2F(repeatX - 8.0f, centerY + 1.0f),
-            brush_,
-            1.55f,
-            roundStroke_);
-        renderTarget_->DrawLine(
-            D2D1::Point2F(repeatX + 4.0f, centerY - 8.0f),
-            D2D1::Point2F(repeatX + 8.0f, centerY - 5.0f),
-            brush_,
-            1.55f,
-            roundStroke_);
-        renderTarget_->DrawLine(
-            D2D1::Point2F(repeatX + 8.0f, centerY - 5.0f),
-            D2D1::Point2F(repeatX + 4.0f, centerY - 2.0f),
-            brush_,
-            1.55f,
-            roundStroke_);
-        renderTarget_->DrawLine(
-            D2D1::Point2F(repeatX - 4.0f, centerY + 8.0f),
-            D2D1::Point2F(repeatX - 8.0f, centerY + 5.0f),
-            brush_,
-            1.55f,
-            roundStroke_);
-        renderTarget_->DrawLine(
-            D2D1::Point2F(repeatX - 8.0f, centerY + 5.0f),
-            D2D1::Point2F(repeatX - 4.0f, centerY + 2.0f),
-            brush_,
-            1.55f,
-            roundStroke_);
+        DrawStrokedGeometryAt(
+            repeatGeometry_, repeatX, centerY, 10.0f, 1.65f);
+        DrawGeometryAt(
+            playGeometry_, repeatX + 6.0f, centerY - 3.4f, 5.2f, 1.0f);
+        DrawGeometryAt(
+            playGeometry_, repeatX - 6.0f, centerY + 3.4f, 5.2f, -1.0f);
         if (repeatMode_ == RepeatMode::One) {
             renderTarget_->DrawLine(
                 D2D1::Point2F(repeatX, centerY - 3.0f),
@@ -1803,18 +1795,20 @@ private:
                 brush_);
         }
 
+        const float volumeIconX = layout.volume.left + 16.0f;
         SetColor(muted_ ? palette.iconMuted : palette.icon);
-        DrawGeometryAt(speakerGeometry_, layout.volume.left + 16.0f, centerY, 17.0f, 1.0f);
+        DrawStrokedGeometryAt(
+            speakerGeometry_, volumeIconX, centerY, 17.0f, 1.55f);
         if (muted_) {
             renderTarget_->DrawLine(
-                D2D1::Point2F(layout.volume.left + 24.0f, centerY - 5.0f),
-                D2D1::Point2F(layout.volume.left + 33.0f, centerY + 5.0f),
+                D2D1::Point2F(volumeIconX + 7.0f, centerY - 4.0f),
+                D2D1::Point2F(volumeIconX + 14.0f, centerY + 4.0f),
                 brush_,
                 1.7f,
                 roundStroke_);
             renderTarget_->DrawLine(
-                D2D1::Point2F(layout.volume.left + 33.0f, centerY - 5.0f),
-                D2D1::Point2F(layout.volume.left + 24.0f, centerY + 5.0f),
+                D2D1::Point2F(volumeIconX + 14.0f, centerY - 4.0f),
+                D2D1::Point2F(volumeIconX + 7.0f, centerY + 4.0f),
                 brush_,
                 1.7f,
                 roundStroke_);
@@ -2049,6 +2043,27 @@ private:
             D2D1::Matrix3x2F::Translation(x, y);
         renderTarget_->SetTransform(transform);
         renderTarget_->FillGeometry(geometry, brush_);
+        renderTarget_->SetTransform(D2D1::Matrix3x2F::Identity());
+    }
+
+    void DrawStrokedGeometryAt(
+        ID2D1PathGeometry* geometry,
+        float x,
+        float y,
+        float radius,
+        float width) {
+        if (geometry == nullptr || roundStroke_ == nullptr) {
+            return;
+        }
+        const D2D1_MATRIX_3X2_F transform =
+            D2D1::Matrix3x2F::Scale(radius, radius) *
+            D2D1::Matrix3x2F::Translation(x, y);
+        renderTarget_->SetTransform(transform);
+        renderTarget_->DrawGeometry(
+            geometry,
+            brush_,
+            width / std::max(1.0f, radius),
+            roundStroke_);
         renderTarget_->SetTransform(D2D1::Matrix3x2F::Identity());
     }
 
@@ -2950,6 +2965,8 @@ private:
     ID2D1PathGeometry* speakerGeometry_ = nullptr;
     ID2D1PathGeometry* themeGeometry_ = nullptr;
     ID2D1PathGeometry* diamondGeometry_ = nullptr;
+    ID2D1PathGeometry* shuffleGeometry_ = nullptr;
+    ID2D1PathGeometry* repeatGeometry_ = nullptr;
     ID2D1StrokeStyle* dottedStroke_ = nullptr;
     ID2D1StrokeStyle* roundStroke_ = nullptr;
     IDWriteFactory* writeFactory_ = nullptr;
